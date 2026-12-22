@@ -5,6 +5,7 @@ import StatusBadge from "./StatusBadge.tsx";
 import Button from "./Button.tsx";
 import { useLan } from "../context/LanContext.tsx";
 import styles from "./PrylKort.module.css";
+import { Link } from "react-router";
 
 type PrylKortProps = {
   pryl: Pryl;
@@ -13,7 +14,11 @@ type PrylKortProps = {
   onToggleFavorit: (id: number) => void;
 };
 
-export default function PrylKort({ pryl, favorit, onToggleFavorit }: PrylKortProps) {
+export default function PrylKort({
+  pryl,
+  favorit,
+  onToggleFavorit,
+}: PrylKortProps) {
   // Steg 4 · Kortet hämtar själv det det behöver från context. Inga props som bara går vidare.
   const { lan, dispatch } = useLan();
   const lanad = lan.some((l) => l.pryl.id === pryl.id);
@@ -24,13 +29,18 @@ export default function PrylKort({ pryl, favorit, onToggleFavorit }: PrylKortPro
         {pryl.emoji}
       </div>
       {/* UPPGIFT: gör namnet till en länk: <h3><Link to={`/prylar/${pryl.id}`}>{pryl.namn}</Link></h3>  (import { Link } from "react-router") */}
-      <h3>{pryl.namn}</h3>
+      <h3>
+        <Link to={`/prylar/${pryl.id}`}>{pryl.namn}</Link>
+      </h3>
       <p className={styles.kategori}>{pryl.kategori}</p>
       <p className={styles.agare}>Ägare: {pryl.agare}</p>
       <p className={styles.pris}>{formatPris(pryl.prisPerDag)} per dag</p>
       <StatusBadge ledig={pryl.ledig} />
       {/* Avstängd om prylen är utlånad eller redan ligger i Mina lån */}
-      <Button disabled={!pryl.ledig || lanad} onClick={() => dispatch({ typ: "laggTill", pryl })}>
+      <Button
+        disabled={!pryl.ledig || lanad}
+        onClick={() => dispatch({ typ: "laggTill", pryl })}
+      >
         {lanad ? "I din lista" : "Låna"}
       </Button>
       {/* Favoritknapp: pressed berättar om den är nedtryckt. onClick anropar funktionen vi fick som prop. */}
